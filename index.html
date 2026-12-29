@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONDA TV — Live 24/7 (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #050507;
+      color: #fff;
+      overflow: hidden;
+      margin: 0;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    #mobileBlock {
+      display: none;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      #mobileBlock {
+        display: flex !important;
+      }
+      #desktopApp {
+        display: none !important;
+      }
+      body {
+        cursor: auto !important;
+      }
+    }
+
+    @media (pointer: fine) {
+      * {
+        cursor: none !important;
+      }
+    }
+
+    #customCursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(129, 140, 248, 0.25);
+      box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, height 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    #customCursor.hovering {
+      width: 20px;
+      height: 20px;
+      background: rgba(129, 140, 248, 0.4);
+      border-color: #a5b4fc;
+    }
+
+    .ripple-ring {
+      position: fixed;
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 9998;
+      border: 1.5px solid rgba(165, 180, 252, 0.85);
+      background: transparent;
+      transform: translate(-50%, -50%) scale(0.15);
+      animation: rippleExpand 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .ripple-ring.second {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      animation: rippleExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+    }
+
+    @keyframes rippleExpand {
+      0% {
+        opacity: 0.9;
+        transform: translate(-50%, -50%) scale(0.15);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.35);
+      }
+    }
+
+    .expand-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      min-width: 40px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: padding 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .expand-pill .pill-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .expand-pill .pill-label {
+      max-width: 0;
+      opacity: 0;
+      margin-left: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: max-width 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, margin-left 0.3s ease;
+    }
+
+    .expand-pill:hover,
+    .expand-pill:focus-visible {
+      padding: 0 16px;
+    }
+
+    .expand-pill:hover .pill-label,
+    .expand-pill:focus-visible .pill-label {
+      max-width: 120px;
+      opacity: 1;
+      margin-left: 7px;
+    }
+
+    .volume-group {
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding-right: 0;
+      transition: padding-right 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .volume-slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 0;
+      opacity: 0;
+      margin-left: 0;
+      overflow: hidden;
+      transition: max-width 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, margin-left 0.3s ease;
+    }
+
+    .volume-group:hover,
+    .volume-group:focus-within {
+      padding-right: 14px;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .volume-group:hover .volume-slider-wrap,
+    .volume-group:focus-within .volume-slider-wrap {
+      max-width: 125px;
+      opacity: 1;
+      margin-left: 8px;
+    }
+
+    #volumeSlider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 78px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.25);
+      outline: none;
+    }
+
+    #volumeSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+      border: 2px solid #10b981;
+      transition: transform 0.15s ease;
+    }
+
+    #volumeSlider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    #volumeSlider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+      border: 2px solid #10b981;
+    }
+
+    .tv-canvas {
+      background: #050507;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .video-wrapper {
+      width: 100%;
+      height: 100%;
+    }
+
+    .video-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      pointer-events: none;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .lower-third-enter { animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    #lowerThird {
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .lower-third-fadeout {
+      opacity: 0 !important;
+      transform: translateY(10px) !important;
+    }
+
+    /* Pannello Canali a scorrimento fluido da destra a sinistra */
+    #chartModal {
+      background: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
+      pointer-events: none;
+      visibility: hidden;
+      transition: background 0.35s ease, backdrop-filter 0.35s ease, visibility 0.35s ease;
+    }
+
+    #chartModal.open {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    #channelsPanel {
+      transform: translateX(108%);
+      will-change: transform;
+      transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #chartModal.open #channelsPanel {
+      transform: translateX(0);
+    }
+
+    /* Scrollbar discreta per la lista canali */
+    #genreGrid::-webkit-scrollbar {
+      width: 4px;
+    }
+    #genreGrid::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    #genreGrid::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="tv-canvas relative select-none">
+
+  <!-- SCHERMATA DI BLOCCO PER MOBILE -->
+  <div id="mobileBlock" class="fixed inset-0 z-[100] flex-col items-center justify-center bg-[#050507] px-8 text-center">
+    <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-2xl">
+      🖥️
+    </div>
+    <h1 class="text-3xl font-black tracking-tighter mb-2 bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
+      ONDA TV
+    </h1>
+    <p class="text-sm font-semibold text-white mb-2">
+      Disponibile solo su desktop (Web)
+    </p>
+    <p class="text-xs text-zinc-400 max-w-xs leading-relaxed">
+      Questa esperienza televisiva è progettata esclusivamente per schermi grandi da computer. Apri questo link su PC o Mac per sintonizzarti.
+    </p>
+  </div>
+
+  <!-- APPLICAZIONE DESKTOP -->
+  <div id="desktopApp" class="w-full h-full relative">
+
+    <!-- CURSORE A CERCHIO -->
+    <div id="customCursor"></div>
+
+    <!-- SCHERMATA DI ACCENSIONE -->
+    <div id="powerOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 backdrop-blur-xl px-6 text-center transition-opacity duration-700">
+      <div class="mb-5 flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold tracking-widest uppercase text-indigo-300">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+        Novità + 10 Canali • 24/7
+      </div>
+      <h1 class="text-7xl font-black tracking-tighter mb-3 bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
+        ONDA TV
+      </h1>
+      <p id="splashSlotInfo" class="text-zinc-400 text-base mb-8 max-w-md">
+        Sintonizzazione in corso...
+      </p>
+      <button onclick="accendiTV()" class="inline-flex items-center gap-3 rounded-full bg-white text-black px-8 py-4 text-base font-extrabold tracking-wide shadow-2xl hover:scale-105 active:scale-95 transition-all">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+        ACCENDI LA TV
+      </button>
+    </div>
+
+    <!-- WATERMARK CANALE -->
+    <div class="fixed top-6 right-6 z-20 flex flex-col items-end pointer-events-none">
+      <div class="flex items-center gap-2 bg-black/65 backdrop-blur-md border border-white/10 px-3.5 py-1.5 rounded-xl">
+        <span class="h-2 w-2 shrink-0 rounded-full bg-red-500 animate-pulse"></span>
+        <span class="font-black tracking-tight text-sm shrink-0">ONDA<span class="text-indigo-400">TV</span></span>
+        <span class="text-white/30">|</span>
+        <span id="slotBadge" class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 truncate">IN ONDA</span>
+      </div>
+      <span id="clockDisplay" class="mt-1.5 text-xs font-mono text-white/75 bg-black/50 px-2.5 py-1 rounded-lg border border-white/5">00:00</span>
+    </div>
+
+    <!-- AREA VIDEO DESKTOP -->
+    <div class="video-stage">
+      <div id="videoWrapper" class="video-wrapper">
+        <div id="ytPlayer"></div>
+      </div>
+    </div>
+
+    <!-- SOTTOPANCIA TELEVISIVO (RIMANE 4 SECONDI E POI SCOMPARE) -->
+    <div id="lowerThird" class="fixed bottom-8 left-8 z-20 max-w-md pointer-events-none hidden">
+      <div id="lowerThirdCard" class="lower-third-enter bg-black/80 backdrop-blur-xl border-l-4 border-indigo-500 rounded-r-2xl p-4 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span id="trackTag" class="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-indigo-500/25 text-indigo-300">CANALE</span>
+          <span id="trackYear" class="text-xs font-mono text-zinc-400">2024</span>
+        </div>
+        <h2 id="trackTitle" class="text-2xl font-black tracking-tight text-white leading-tight truncate">Titolo Brano</h2>
+        <p id="trackArtist" class="text-sm font-semibold text-zinc-300 mt-0.5 truncate">Artista</p>
+        <p id="nextUpLabel" class="text-[11px] text-indigo-300/80 mt-2 pt-1.5 border-t border-white/10 truncate">A seguire: ...</p>
+      </div>
+    </div>
+
+    <!-- BARRA CONTROLLI CIRCOLARI IN BASSO + REGOLATORE VOLUME -->
+    <div class="fixed bottom-8 right-8 z-30 flex items-center justify-end gap-2.5">
+      <div class="volume-group">
+        <button id="muteBtn" onclick="toggleAudio()" class="expand-pill bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-lg border-0">
+          <span id="muteIcon" class="pill-icon">🔊</span>
+          <span id="muteText" class="pill-label">Audio On</span>
+        </button>
+        <div class="volume-slider-wrap">
+          <input type="range" id="volumeSlider" min="0" max="100" value="80" oninput="changeVolume(this.value)" aria-label="Volume" />
+          <span id="volumeValue" class="text-[10px] font-mono font-bold text-zinc-200 w-7 text-right">80%</span>
+        </div>
+      </div>
+
+      <button onclick="toggleChart()" class="expand-pill bg-black/70 hover:bg-white/15 backdrop-blur-md border border-white/15 text-xs font-bold">
+        <span class="pill-icon">📺</span>
+        <span class="pill-label">Canali</span>
+      </button>
+
+      <button onclick="nextTrack()" class="expand-pill bg-black/70 hover:bg-white/15 backdrop-blur-md border border-white/15 text-xs font-bold">
+        <span class="pill-icon">⏭</span>
+        <span class="pill-label">Zapping</span>
+      </button>
+    </div>
+
+    <!-- PANNELLO CANALI A SCORRIMENTO DA DESTRA A SINISTRA -->
+    <div id="chartModal" onclick="if(event.target === this) toggleChart()" class="fixed inset-0 z-40 flex items-center justify-end p-4 md:p-6">
+      <div id="channelsPanel" class="bg-zinc-900/95 border border-white/10 rounded-3xl max-w-md w-full h-full max-h-[92vh] p-6 shadow-2xl flex flex-col">
+        <div class="flex items-center justify-between mb-4 shrink-0">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+              <h3 class="text-lg font-black tracking-tight">Canali ONDA TV</h3>
+            </div>
+            <p class="text-xs text-zinc-400">Solo videoclip ufficiali selezionati — random continuo</p>
+          </div>
+          <button onclick="toggleChart()" class="text-zinc-400 hover:text-white text-xs font-bold px-3 py-1.5 rounded-full bg-white/10 transition">Chiudi ✕</button>
+        </div>
+
+        <!-- GRIGLIA CANALI -->
+        <div id="genreGrid" class="grid grid-cols-2 gap-2 mb-4 overflow-y-auto pr-1 flex-1 content-start"></div>
+
+        <!-- INFO BRANO ATTUALE E SUCCESSIVO -->
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.06] border border-white/10 shrink-0">
+          <div class="pr-3 overflow-hidden">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-300" id="modalNowLabel">In onda ora</div>
+            <div class="font-bold text-white text-sm truncate" id="modalNowTitle">Sintonizzazione...</div>
+            <div class="text-[11px] text-zinc-400 truncate" id="modalNowArtist">Artista</div>
+            <div class="text-[10px] text-indigo-300/75 mt-0.5 truncate" id="modalNextLabel">A seguire: ...</div>
+          </div>
+          <span class="shrink-0 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1 rounded-full">Live</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CARICAMENTO API YOUTUBE IFRAME -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    // =========================================================================
+    // CONTROLLO DESKTOP-ONLY
+    // =========================================================================
+    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+    // =========================================================================
+    // LIBRERIA VERIFICATA (74 VIDEOCLIP UFFICIALI)
+    // =========================================================================
+    const TRACKS = {
+      // --- POP ITALIA ---
+      soldi:           { id: "22lISUXgSUw", title: "Soldi", artist: "Mahmood", year: "2019" },
+      brividi:         { id: "Be5M6M5B91o", title: "Brividi", artist: "Mahmood & BLANCO", year: "2022" },
+      occidentali:     { id: "8124kv-632k", title: "Occidentali's Karma", artist: "Francesco Gabbani", year: "2017" },
+      zitti:           { id: "RVH5dn1cxAQ", title: "Zitti e Buoni", artist: "Måneskin", year: "2021" },
+      beggin:          { id: "W2te-4w721I", title: "Beggin'", artist: "Måneskin", year: "2017" },
+
+      // --- POP INTERNAZIONALE ---
+      blinding:        { id: "4NRXx6U8ABQ", title: "Blinding Lights", artist: "The Weeknd", year: "2020" },
+      levitating:      { id: "TUVcZfQe-Kw", title: "Levitating", artist: "Dua Lipa", year: "2020" },
+      dontstart:       { id: "oygrmJFKYZY", title: "Don't Start Now", artist: "Dua Lipa", year: "2019" },
+      asitwas:         { id: "H5v3kku4y6Q", title: "As It Was", artist: "Harry Styles", year: "2022" },
+      watermelon:      { id: "E07s5ZYygMg", title: "Watermelon Sugar", artist: "Harry Styles", year: "2020" },
+      flowers:         { id: "G7KNmW9a75Y", title: "Flowers", artist: "Miley Cyrus", year: "2023" },
+      shape:           { id: "JGwWNGJdvx8", title: "Shape of You", artist: "Ed Sheeran", year: "2017" },
+      happy:           { id: "ZbZSe6N_BXs", title: "Happy", artist: "Pharrell Williams", year: "2013" },
+      cantstop:        { id: "ru0K8uYEZWw", title: "Can't Stop the Feeling!", artist: "Justin Timberlake", year: "2016" },
+      sugar:           { id: "09R8_2nJtjg", title: "Sugar", artist: "Maroon 5", year: "2015" },
+      uptown:          { id: "OPf0YbXqDm0", title: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars", year: "2014" },
+      shake:           { id: "nfWlot6h_JM", title: "Shake It Off", artist: "Taylor Swift", year: "2014" },
+      blank:           { id: "e-ORhEE9VVg", title: "Blank Space", artist: "Taylor Swift", year: "2014" },
+      roar:            { id: "CevxZvSJLk8", title: "Roar", artist: "Katy Perry", year: "2013" },
+      bass:            { id: "7PCkvCPvDXk", title: "All About That Bass", artist: "Meghan Trainor", year: "2014" },
+      sorry:           { id: "fRh_vgS2dFE", title: "Sorry", artist: "Justin Bieber", year: "2015" },
+      indila:          { id: "K5KAc5CoCuk", title: "Dernière Danse", artist: "Indila", year: "2013" },
+
+      // --- HIP-HOP & URBAN ---
+      humble:          { id: "tvTRZJ-4EyI", title: "HUMBLE.", artist: "Kendrick Lamar", year: "2017" },
+      godsplan:        { id: "xpVfcZ0ZcFM", title: "God's Plan", artist: "Drake", year: "2018" },
+      loseyourself:    { id: "_Yhyp-_hX2s", title: "Lose Yourself", artist: "Eminem", year: "2002" },
+      stilldre:        { id: "_CL6n0FJZpk", title: "Still D.R.E.", artist: "Dr. Dre ft. Snoop Dogg", year: "1999" },
+      starboy:         { id: "34Na4j8AVgA", title: "Starboy", artist: "The Weeknd ft. Daft Punk", year: "2016" },
+      lovetheway:      { id: "uelHwf8o7_U", title: "Love The Way You Lie", artist: "Eminem ft. Rihanna", year: "2010" },
+      seeyouagain:     { id: "RgKAFK5djSk", title: "See You Again", artist: "Wiz Khalifa ft. Charlie Puth", year: "2015" },
+
+      // --- INDIE & ALTERNATIVE ---
+      doiwannaknow:    { id: "bpOSxM0rNPM", title: "Do I Wanna Know?", artist: "Arctic Monkeys", year: "2013" },
+      pumpedup:        { id: "SDTZ7iX4vTQ", title: "Pumped Up Kicks", artist: "Foster The People", year: "2010" },
+      takemetochurch:  { id: "PVjiKRfKpPI", title: "Take Me To Church", artist: "Hozier", year: "2013" },
+      sweaterweather:  { id: "GCdwKhTtNNw", title: "Sweater Weather", artist: "The Neighbourhood", year: "2013" },
+      mrbrightside:    { id: "gGdGFtwCNBE", title: "Mr. Brightside", artist: "The Killers", year: "2003" },
+      sevennation:     { id: "0J2QdDbelmY", title: "Seven Nation Army", artist: "The White Stripes", year: "2003" },
+
+      // --- ROCK ---
+      bohemian:        { id: "fJ9rUzIMcZQ", title: "Bohemian Rhapsody", artist: "Queen", year: "1975" },
+      sweetchild:      { id: "1w7OgIMMRc4", title: "Sweet Child O' Mine", artist: "Guns N' Roses", year: "1987" },
+      nirvana:         { id: "hTWKbfoikeg", title: "Smells Like Teen Spirit", artist: "Nirvana", year: "1991" },
+      creep:           { id: "XFkzRNyygfk", title: "Creep", artist: "Radiohead", year: "1992" },
+      zombie:          { id: "6Ejga4kJUts", title: "Zombie", artist: "The Cranberries", year: "1994" },
+      wonderwall:      { id: "bx1Bh8ZvH84", title: "Wonderwall", artist: "Oasis", year: "1995" },
+      californication: { id: "YlUKcNNmywk", title: "Californication", artist: "Red Hot Chili Peppers", year: "1999" },
+      intheend:        { id: "eVTXPUF4Oz4", title: "In The End", artist: "Linkin Park", year: "2000" },
+      numb:            { id: "kXYiU_JCYtU", title: "Numb", artist: "Linkin Park", year: "2003" },
+      boulevard:       { id: "Soa3gO7tL-c", title: "Boulevard of Broken Dreams", artist: "Green Day", year: "2004" },
+
+      // --- DANCE / EDM ---
+      onemoretime:     { id: "FGBhQbmPwH8", title: "One More Time", artist: "Daft Punk", year: "2000" },
+      levels:          { id: "_ovdm2yX4MA", title: "Levels", artist: "Avicii", year: "2011" },
+      titanium:        { id: "JRfuAukYTKg", title: "Titanium", artist: "David Guetta ft. Sia", year: "2011" },
+      getlucky:        { id: "5NV6Rdv1a3I", title: "Get Lucky", artist: "Daft Punk ft. Pharrell", year: "2013" },
+      wakemeup:        { id: "IcrbM1l_BoI", title: "Wake Me Up", artist: "Avicii", year: "2013" },
+      leanon:          { id: "YqeW9_5kURI", title: "Lean On", artist: "Major Lazer & DJ Snake", year: "2015" },
+      faded:           { id: "60ItHLz5WEA", title: "Faded", artist: "Alan Walker", year: "2015" },
+      alone:           { id: "ALZHF5UqnU4", title: "Alone", artist: "Marshmello", year: "2016" },
+      thisiswhat:      { id: "kOkQ4T5WO9E", title: "This Is What You Came For", artist: "Calvin Harris ft. Rihanna", year: "2016" },
+
+      // --- LATINA / REGGAETON ---
+      wakawaka:        { id: "pRpeEdMmmQ0", title: "Waka Waka", artist: "Shakira", year: "2010" },
+      danza:           { id: "7zp1TbLFPp8", title: "Danza Kuduro", artist: "Don Omar", year: "2010" },
+      bailando:        { id: "NUsoVlDFqZg", title: "Bailando", artist: "Enrique Iglesias", year: "2014" },
+      despacito:       { id: "kJQP7kiw5Fk", title: "Despacito", artist: "Luis Fonsi ft. Daddy Yankee", year: "2017" },
+      migente:         { id: "wnJ6LuUFpMo", title: "Mi Gente", artist: "J Balvin, Willy William", year: "2017" },
+      concalma:        { id: "DiItGE3eAyQ", title: "Con Calma", artist: "Daddy Yankee & Snow", year: "2019" },
+
+      // --- CHILL / ACUSTICO / BALLATE ---
+      someone:         { id: "hLQl3WQQoQ0", title: "Someone Like You", artist: "Adele", year: "2011" },
+      lethergo:        { id: "RBumgq5yVrA", title: "Let Her Go", artist: "Passenger", year: "2012" },
+      allofme:         { id: "450p7goxZqg", title: "All of Me", artist: "John Legend", year: "2013" },
+      thinking:        { id: "lp-EO5I60KA", title: "Thinking Out Loud", artist: "Ed Sheeran", year: "2014" },
+      staywithme:      { id: "pB-5XG-DbAA", title: "Stay With Me", artist: "Sam Smith", year: "2014" },
+      hello:           { id: "YQHsXMglC9A", title: "Hello", artist: "Adele", year: "2015" },
+      perfect:         { id: "2Vv-BfVoq4g", title: "Perfect", artist: "Ed Sheeran", year: "2017" },
+      memories:        { id: "SlPhMPnQ58k", title: "Memories", artist: "Maroon 5", year: "2019" },
+
+      // --- ANNI '80 / '90 ---
+      billiejean:      { id: "Zi_XLOBDo_Y", title: "Billie Jean", artist: "Michael Jackson", year: "1982" },
+      takeonme:        { id: "djV11Xbc914", title: "Take On Me", artist: "a-ha", year: "1985" },
+      nevergonna:      { id: "dQw4w9WgXcQ", title: "Never Gonna Give You Up", artist: "Rick Astley", year: "1987" },
+      wannabe:         { id: "gJLIiF15wjQ", title: "Wannabe", artist: "Spice Girls", year: "1996" },
+
+      // --- ANNI 2000 (2000–2009) ---
+      clocks:          { id: "d020hcWA_Wg", title: "Clocks", artist: "Coldplay", year: "2002" },
+      toxic:           { id: "LOZuxwVk7TU", title: "Toxic", artist: "Britney Spears", year: "2003" },
+      heyya:           { id: "PWgvGjAhvIw", title: "Hey Ya!", artist: "OutKast", year: "2003" },
+      crazy:           { id: "bd2B6SjMh_w", title: "Crazy", artist: "Gnarls Barkley", year: "2006" },
+      viva:            { id: "dvgZkm1xWPE", title: "Viva La Vida", artist: "Coldplay", year: "2008" }
+    };
+
+    // =========================================================================
+    // CANALI ONDA TV (🔥 Novità a tutta larghezza + 10 generi in griglia 2x5)
+    // =========================================================================
+    const GENRES = [
+      {
+        id: "novita",
+        icon: "🔥",
+        name: "Novità",
+        desc: "Rotazione casuale continua 24/7",
+        featured: true,
+        list: [
+          TRACKS.blinding, TRACKS.levitating, TRACKS.dontstart, TRACKS.flowers,
+          TRACKS.asitwas, TRACKS.watermelon, TRACKS.shape, TRACKS.zitti,
+          TRACKS.beggin, TRACKS.soldi, TRACKS.brividi, TRACKS.indila,
+          TRACKS.doiwannaknow, TRACKS.takemetochurch, TRACKS.getlucky,
+          TRACKS.wakemeup, TRACKS.levels, TRACKS.titanium, TRACKS.faded,
+          TRACKS.thisiswhat, TRACKS.leanon, TRACKS.starboy, TRACKS.viva,
+          TRACKS.mrbrightside, TRACKS.sevennation, TRACKS.bailando,
+          TRACKS.despacito, TRACKS.migente, TRACKS.concalma, TRACKS.hello,
+          TRACKS.perfect, TRACKS.thinking, TRACKS.memories, TRACKS.someone
+        ]
+      },
+      {
+        id: "pop-it",
+        icon: "🇮🇹",
+        name: "Pop Italia",
+        desc: "Brani e successi italiani",
+        list: [TRACKS.soldi, TRACKS.brividi, TRACKS.occidentali, TRACKS.zitti, TRACKS.beggin]
+      },
+      {
+        id: "pop-int",
+        icon: "🌍",
+        name: "Pop Internazionale",
+        desc: "Grandi hit pop mondiali",
+        list: [TRACKS.blinding, TRACKS.levitating, TRACKS.dontstart, TRACKS.asitwas, TRACKS.watermelon, TRACKS.flowers, TRACKS.shape, TRACKS.happy, TRACKS.cantstop, TRACKS.sugar, TRACKS.uptown, TRACKS.shake, TRACKS.blank, TRACKS.roar, TRACKS.bass, TRACKS.sorry, TRACKS.indila]
+      },
+      {
+        id: "rap-urban",
+        icon: "🎤",
+        name: "Hip-Hop & Urban",
+        desc: "Rap, hip-hop e R&B",
+        list: [TRACKS.humble, TRACKS.godsplan, TRACKS.loseyourself, TRACKS.stilldre, TRACKS.starboy, TRACKS.lovetheway, TRACKS.seeyouagain]
+      },
+      {
+        id: "indie",
+        icon: "🎸",
+        name: "Indie & Alternative",
+        desc: "Suoni alternativi e indie rock",
+        list: [TRACKS.doiwannaknow, TRACKS.pumpedup, TRACKS.takemetochurch, TRACKS.sweaterweather, TRACKS.mrbrightside, TRACKS.sevennation, TRACKS.viva]
+      },
+      {
+        id: "rock",
+        icon: "🤘",
+        name: "Rock",
+        desc: "Classic rock, grunge e band iconiche",
+        list: [TRACKS.bohemian, TRACKS.sweetchild, TRACKS.nirvana, TRACKS.creep, TRACKS.zombie, TRACKS.wonderwall, TRACKS.californication, TRACKS.intheend, TRACKS.numb, TRACKS.boulevard, TRACKS.zitti]
+      },
+      {
+        id: "dance",
+        icon: "🎧",
+        name: "Dance / EDM",
+        desc: "Elettronica, club e party",
+        list: [TRACKS.onemoretime, TRACKS.levels, TRACKS.titanium, TRACKS.getlucky, TRACKS.wakemeup, TRACKS.leanon, TRACKS.faded, TRACKS.alone, TRACKS.thisiswhat]
+      },
+      {
+        id: "latina",
+        icon: "🌴",
+        name: "Latina / Reggaeton",
+        desc: "Ritmi latini ed estivi",
+        list: [TRACKS.wakawaka, TRACKS.danza, TRACKS.bailando, TRACKS.despacito, TRACKS.migente, TRACKS.concalma]
+      },
+      {
+        id: "chill",
+        icon: "🌙",
+        name: "Chill / Ballate",
+        desc: "Acustico, piano e atmosfera morbida",
+        list: [TRACKS.someone, TRACKS.lethergo, TRACKS.allofme, TRACKS.thinking, TRACKS.staywithme, TRACKS.hello, TRACKS.perfect, TRACKS.memories, TRACKS.brividi]
+      },
+      {
+        id: "80s90s",
+        icon: "📼",
+        name: "Anni '80 / '90",
+        desc: "Cult e classici 1980–1999",
+        list: [TRACKS.billiejean, TRACKS.takeonme, TRACKS.nevergonna, TRACKS.sweetchild, TRACKS.nirvana, TRACKS.creep, TRACKS.zombie, TRACKS.wonderwall, TRACKS.wannabe, TRACKS.californication, TRACKS.stilldre]
+      },
+      {
+        id: "2000s",
+        icon: "💿",
+        name: "Anni 2000",
+        desc: "Solo hit uscite tra il 2000 e il 2009",
+        list: [TRACKS.onemoretime, TRACKS.intheend, TRACKS.loseyourself, TRACKS.clocks, TRACKS.numb, TRACKS.mrbrightside, TRACKS.sevennation, TRACKS.toxic, TRACKS.heyya, TRACKS.boulevard, TRACKS.crazy, TRACKS.viva]
+      }
+    ];
+
+    function getTimeSlotInfo() {
+      const h = new Date().getHours();
+      if (h >= 6 && h < 12)  return { label: "MATTINA",    recommendedId: "pop-it" };
+      if (h >= 12 && h < 18) return { label: "POMERIGGIO", recommendedId: "pop-int" };
+      if (h >= 18 && h < 24) return { label: "SERA",       recommendedId: "rock" };
+      return                        { label: "NOTTE",      recommendedId: "chill" };
+    }
+
+    // CURSORE A CERCHIO + EFFETTO GOCCIA D'ACQUA (solo desktop)
+    const customCursor = document.getElementById("customCursor");
+
+    if (!isMobileDevice) {
+      document.addEventListener("mousemove", (e) => {
+        customCursor.style.left = e.clientX + "px";
+        customCursor.style.top = e.clientY + "px";
+        customCursor.style.opacity = "1";
+
+        const isInteractive = e.target.closest("button, a, input, [onclick]");
+        if (isInteractive) {
+          customCursor.classList.add("hovering");
+        } else {
+          customCursor.classList.remove("hovering");
+        }
+      });
+
+      document.addEventListener("mouseleave", () => {
+        customCursor.style.opacity = "0";
+      });
+
+      document.addEventListener("pointerdown", (e) => {
+        const outer = document.createElement("div");
+        outer.className = "ripple-ring";
+        outer.style.left = e.clientX + "px";
+        outer.style.top = e.clientY + "px";
+
+        const inner = document.createElement("div");
+        inner.className = "ripple-ring second";
+        inner.style.left = e.clientX + "px";
+        inner.style.top = e.clientY + "px";
+
+        document.body.appendChild(outer);
+        document.body.appendChild(inner);
+
+        setTimeout(() => {
+          outer.remove();
+          inner.remove();
+        }, 950);
+      });
+
+      // Chiusura pannello Canali con tasto ESC
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const modal = document.getElementById("chartModal");
+          if (modal && modal.classList.contains("open")) {
+            modal.classList.remove("open");
+          }
+        }
+      });
+    }
+
+    let currentTimeSlot = getTimeSlotInfo();
+    let activeGenreId = currentTimeSlot.recommendedId;
+    let activeQueue = [];
+    let currentIndex = 0;
+    let isMuted = false;
+    let currentVolume = 80;
+    let lastNonZeroVolume = 80;
+    let tvIsOn = false;
+    let ytPlayer = null;
+    let ytPlayerReady = false;
+    let pendingPlay = false;
+    let lowerThirdTimer = null;
+    let lowerThirdHideTimer = null;
+    let errorRetries = 0;
+    let advancingLock = false;
+
+    function getGenreById(id) {
+      return GENRES.find(g => g.id === id) || GENRES[0];
+    }
+
+    function shuffleArray(arr, avoidFirstId = null) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      if (avoidFirstId && copy.length > 1 && copy[0].id === avoidFirstId) {
+        [copy[0], copy[1]] = [copy[1], copy[0]];
+      }
+      return copy;
+    }
+
+    function playTvPowerOnSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const clickOsc = ctx.createOscillator();
+        const clickGain = ctx.createGain();
+        clickOsc.type = "triangle";
+        clickOsc.frequency.setValueAtTime(160, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(45, now + 0.08);
+        clickGain.gain.setValueAtTime(0.35, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        clickOsc.connect(clickGain);
+        clickGain.connect(ctx.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.09);
+
+        const notes = [293.66, 440.00, 554.37, 587.33];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const startTime = now + 0.06 + i * 0.07;
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(0.11, startTime + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 1.35);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 1.4);
+        });
+      } catch (e) {}
+    }
+
+    function showLowerThird(track, nextTrackObj) {
+      clearTimeout(lowerThirdTimer);
+      clearTimeout(lowerThirdHideTimer);
+
+      const g = getGenreById(activeGenreId);
+      const tagEl = document.getElementById("trackTag");
+      tagEl.textContent = `${currentTimeSlot.label} • ${g.name.toUpperCase()}`;
+      tagEl.className = g.featured
+        ? "text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300"
+        : "text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-indigo-500/25 text-indigo-300";
+
+      document.getElementById("trackTitle").textContent = track.title;
+      document.getElementById("trackArtist").textContent = track.artist;
+      document.getElementById("trackYear").textContent = track.year;
+      document.getElementById("nextUpLabel").textContent = `A seguire: ${nextTrackObj.artist} — ${nextTrackObj.title}`;
+
+      const lt = document.getElementById("lowerThird");
+      const card = document.getElementById("lowerThirdCard");
+
+      lt.classList.remove("hidden", "lower-third-fadeout");
+      card.classList.remove("lower-third-enter");
+      void card.offsetWidth;
+      card.classList.add("lower-third-enter");
+
+      lowerThirdTimer = setTimeout(() => {
+        lt.classList.add("lower-third-fadeout");
+        lowerThirdHideTimer = setTimeout(() => {
+          lt.classList.add("hidden");
+        }, 600);
+      }, 4000);
+    }
+
+    function updateModalNowPlaying() {
+      const g = getGenreById(activeGenreId);
+      const track = activeQueue[currentIndex];
+      const nextTrackObj = activeQueue[(currentIndex + 1) % activeQueue.length];
+      if (!track) return;
+
+      document.getElementById("modalNowLabel").textContent = `In onda • ${g.name}`;
+      document.getElementById("modalNowTitle").textContent = track.title;
+      document.getElementById("modalNowArtist").textContent = `${track.artist} • ${track.year}`;
+      document.getElementById("modalNextLabel").textContent = `A seguire: ${nextTrackObj.artist} — ${nextTrackObj.title}`;
+    }
+
+    function syncAudioState() {
+      const btn = document.getElementById("muteBtn");
+      const icon = document.getElementById("muteIcon");
+      const text = document.getElementById("muteText");
+      const slider = document.getElementById("volumeSlider");
+      const valLabel = document.getElementById("volumeValue");
+
+      if (isMuted || currentVolume === 0) {
+        icon.textContent = "🔇";
+        text.textContent = "Attiva Audio";
+        btn.className = "expand-pill bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-lg border-0";
+        if (slider) slider.value = 0;
+        if (valLabel) valLabel.textContent = "0%";
+        if (ytPlayer && ytPlayerReady) {
+          ytPlayer.mute();
+          ytPlayer.setVolume(0);
+        }
+      } else {
+        icon.textContent = currentVolume < 40 ? "🔉" : "🔊";
+        text.textContent = "Audio On";
+        btn.className = "expand-pill bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-lg border-0";
+        if (slider) slider.value = currentVolume;
+        if (valLabel) valLabel.textContent = `${currentVolume}%`;
+        if (ytPlayer && ytPlayerReady) {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(currentVolume);
+        }
+      }
+    }
+
+    function changeVolume(value) {
+      const vol = parseInt(value, 10);
+      currentVolume = vol;
+      if (vol === 0) {
+        isMuted = true;
+      } else {
+        isMuted = false;
+        lastNonZeroVolume = vol;
+      }
+      syncAudioState();
+    }
+
+    function onYouTubeIframeAPIReady() {
+      if (isMobileDevice || ytPlayer) return;
+      const firstTrack = activeQueue[0] || TRACKS.blinding;
+      ytPlayer = new YT.Player("ytPlayer", {
+        height: "100%",
+        width: "100%",
+        videoId: firstTrack.id,
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          modestbranding: 1,
+          rel: 0,
+          iv_load_policy: 3,
+          cc_load_policy: 0,
+          playsinline: 1,
+          disablekb: 1
+        },
+        events: {
+          onReady: (event) => {
+            ytPlayerReady = true;
+            if (typeof event.target.unloadModule === "function") {
+              event.target.unloadModule("captions");
+              event.target.unloadModule("cc");
+            }
+            if (tvIsOn && pendingPlay) {
+              pendingPlay = false;
+              playCurrentTrack();
+            }
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.ENDED) {
+              errorRetries = 0;
+              advanceToNextSafe();
+            }
+            if (event.data === YT.PlayerState.PLAYING) {
+              errorRetries = 0;
+              advancingLock = false;
+              syncAudioState();
+              if (typeof event.target.unloadModule === "function") {
+                event.target.unloadModule("captions");
+                event.target.unloadModule("cc");
+              }
+            }
+          },
+          onError: () => {
+            if (errorRetries < activeQueue.length) {
+              errorRetries++;
+              advanceToNextSafe();
+            }
+          }
+        }
+      });
+    }
+
+    function advanceToNextSafe() {
+      if (advancingLock) return;
+      advancingLock = true;
+      setTimeout(() => { advancingLock = false; }, 1200);
+      nextTrack();
+    }
+
+    setInterval(() => {
+      if (isMobileDevice || !tvIsOn || !ytPlayer || !ytPlayerReady || typeof ytPlayer.getDuration !== "function") return;
+      try {
+        const state = ytPlayer.getPlayerState();
+        const duration = ytPlayer.getDuration();
+        const current = ytPlayer.getCurrentTime();
+        if (state === 1 && duration > 5 && (duration - current) <= 1.2) {
+          advanceToNextSafe();
+        }
+      } catch (e) {}
+    }, 2000);
+
+    function playCurrentTrack() {
+      const track = activeQueue[currentIndex];
+      const nextTrackObj = activeQueue[(currentIndex + 1) % activeQueue.length];
+      showLowerThird(track, nextTrackObj);
+      updateModalNowPlaying();
+
+      if (!ytPlayer || !ytPlayerReady) {
+        pendingPlay = true;
+        return;
+      }
+
+      ytPlayer.loadVideoById(track.id);
+      syncAudioState();
+      ytPlayer.playVideo();
+    }
+
+    function updateBadge() {
+      const g = getGenreById(activeGenreId);
+      document.getElementById("slotBadge").textContent = `${currentTimeSlot.label} • ${g.name.toUpperCase()}`;
+    }
+
+    function tuneGenre(genreId, closeModal = true) {
+      activeGenreId = genreId;
+      const g = getGenreById(genreId);
+      activeQueue = shuffleArray(g.list);
+      currentIndex = 0;
+      errorRetries = 0;
+      updateBadge();
+      renderGenreGrid();
+
+      if (closeModal) {
+        const modal = document.getElementById("chartModal");
+        modal.classList.remove("open");
+      }
+
+      playCurrentTrack();
+    }
+
+    function nextTrack() {
+      if (!activeQueue.length) return;
+      const prevId = activeQueue[currentIndex].id;
+      if (currentIndex + 1 >= activeQueue.length) {
+        activeQueue = shuffleArray(getGenreById(activeGenreId).list, prevId);
+        currentIndex = 0;
+      } else {
+        currentIndex++;
+      }
+      playCurrentTrack();
+    }
+
+    function accendiTV() {
+      if (isMobileDevice) return;
+      playTvPowerOnSound();
+      tvIsOn = true;
+      isMuted = false;
+      currentVolume = lastNonZeroVolume || 80;
+      syncAudioState();
+      const overlay = document.getElementById("powerOverlay");
+      overlay.style.opacity = "0";
+      setTimeout(() => overlay.classList.add("hidden"), 700);
+      currentTimeSlot = getTimeSlotInfo();
+      tuneGenre(currentTimeSlot.recommendedId, false);
+    }
+
+    function toggleAudio() {
+      if (isMuted || currentVolume === 0) {
+        isMuted = false;
+        currentVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 80;
+      } else {
+        lastNonZeroVolume = currentVolume;
+        isMuted = true;
+      }
+      syncAudioState();
+    }
+
+    function toggleChart() {
+      const modal = document.getElementById("chartModal");
+      const isOpening = !modal.classList.contains("open");
+      if (isOpening) {
+        renderGenreGrid();
+        updateModalNowPlaying();
+        modal.classList.add("open");
+      } else {
+        modal.classList.remove("open");
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockDisplay").textContent = now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+
+      const newSlot = getTimeSlotInfo();
+      if (newSlot.label !== currentTimeSlot.label) {
+        currentTimeSlot = newSlot;
+        updateBadge();
+        renderGenreGrid();
+      }
+    }
+
+    function renderGenreGrid() {
+      const grid = document.getElementById("genreGrid");
+      grid.innerHTML = "";
+
+      GENRES.forEach(g => {
+        const isActive = g.id === activeGenreId;
+        const isRecommended = g.id === currentTimeSlot.recommendedId;
+        const spanClass = g.featured ? "col-span-2" : "";
+
+        const btn = document.createElement("button");
+        btn.onclick = () => tuneGenre(g.id, true);
+
+        if (isActive) {
+          btn.className = `${spanClass} flex items-center justify-between text-left p-3 rounded-2xl ${g.featured ? "bg-emerald-600 border-emerald-300/40" : "bg-indigo-600 border-indigo-300/40"} text-white border shadow-lg transition`;
+        } else if (g.featured) {
+          btn.className = `${spanClass} flex items-center justify-between text-left p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-100 transition`;
+        } else {
+          btn.className = `${spanClass} flex items-center justify-between text-left p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-zinc-200 transition`;
+        }
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5 overflow-hidden pr-2">
+            <span class="text-lg shrink-0">${g.icon}</span>
+            <div class="overflow-hidden">
+              <div class="font-bold text-xs truncate">${g.name}</div>
+              <div class="text-[10px] ${isActive ? 'text-white/85' : 'text-zinc-400'} truncate">${g.list.length} video • ${g.desc}</div>
+            </div>
+          </div>
+          ${isActive
+            ? '<span class="shrink-0 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white/20 text-white">Live</span>'
+            : (isRecommended
+                ? '<span class="shrink-0 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Ora</span>'
+                : '')}
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    if (!isMobileDevice) {
+      updateClock();
+      setInterval(updateClock, 10000);
+      const startGenre = getGenreById(activeGenreId);
+      activeQueue = shuffleArray(startGenre.list);
+      updateBadge();
+      document.getElementById("splashSlotInfo").textContent =
+        `${currentTimeSlot.label} • Consigliato ora: ${startGenre.name}`;
+      renderGenreGrid();
+      updateModalNowPlaying();
+
+      if (window.YT && window.YT.Player && !ytPlayer) {
+        onYouTubeIframeAPIReady();
+      }
+    }
+  </script>
+</body>
+</html>
