@@ -427,7 +427,7 @@
     const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
     // =========================================================================
-    // LIBRERIA VERIFICATA (74 VIDEOCLIP UFFICIALI)
+    // LIBRERIA VERIFICATA DI SICUREZZA (74 VIDEOCLIP UFFICIALI)
     // =========================================================================
     const TRACKS = {
       // --- POP ITALIA ---
@@ -1048,6 +1048,44 @@
         grid.appendChild(btn);
       });
     }
+
+    // =========================================================================
+    // COLLEGAMENTO AUTOMATICO AL BOT (tracks.json)
+    // =========================================================================
+    async function caricaBraniDalBot() {
+      try {
+        // Legge tracks.json dallo stesso repository su GitHub (evita cache vecchia)
+        const res = await fetch(`./tracks.json?t=${Date.now()}`);
+        if (!res.ok) return;
+
+        const data = await res.json();
+        if (!data || !data.genres) return;
+
+        let aggiornato = false;
+
+        GENRES.forEach(g => {
+          const botList = data.genres[g.id];
+          if (Array.isArray(botList) && botList.length > 0) {
+            g.list = botList;
+            aggiornato = true;
+          }
+        });
+
+        if (aggiornato) {
+          console.log("✅ ONDA TV aggiornata dal bot:", data.updatedAt);
+          const currentGenre = getGenreById(activeGenreId);
+          activeQueue = shuffleArray(currentGenre.list);
+          renderGenreGrid();
+          updateModalNowPlaying();
+        }
+      } catch (err) {
+        // Paracadute: se il file non è raggiungibile restano i 74 brani originali
+        console.log("Uso la libreria interna di sicurezza (74 brani).");
+      }
+    }
+
+    // Avvia il caricamento automatico dal bot
+    caricaBraniDalBot();
 
     if (!isMobileDevice) {
       updateClock();
